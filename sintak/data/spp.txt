@@ -1,0 +1,1 @@
+nim|tahun|jumlah|terbayar|status

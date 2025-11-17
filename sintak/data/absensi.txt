@@ -1,0 +1,2 @@
+nim|mata_kuliah|tanggal|status|keterangan
+789|Bahasa Indonesia|2025-11-12|Hadir|Hadir

@@ -1,0 +1,2 @@
+id|role_or_all|title|message|date|is_read
+NOTB73J9T|all|SEMINAR PROPOSAL|JANGAN LUPA DATANG YAH|2025-11-12|0

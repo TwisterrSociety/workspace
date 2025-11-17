@@ -1,0 +1,2 @@
+nim|mata_kuliah|nilai|sks
+789|Bahasa Indonesia|100|3

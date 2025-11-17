@@ -1,0 +1,2 @@
+route_id|from|to|departure_time|arrival_time|status|keterangan
+1|Cilebut|Dramaga|18:00|19:00|OnTime|Berjalan

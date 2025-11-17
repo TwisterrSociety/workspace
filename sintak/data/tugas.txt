@@ -1,0 +1,2 @@
+id_tugas|mata_kuliah|dosen_id|tugas|deskripsi|deadline|status
+4d7a1f25|Bahasa Indonesia|234|Membuat Penelitian Dengan External|-|2025-11-25|Belum
