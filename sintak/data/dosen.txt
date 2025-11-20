@@ -1,2 +1,1 @@
-id_dosen|nama_dosen|mata_kuliah
-234|Lanti Mustika S.pd|Bahasa Indonesia
+{"id": "234", "nama": "Pak Andi", "mata_kuliah": "DASPROG"}

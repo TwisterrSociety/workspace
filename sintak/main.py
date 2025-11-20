@@ -1,57 +1,113 @@
-# main.py
-from modules import admin, dosen, mahasiswa, utils
+# main.py (PERBAIKAN)
+from modules.utils import (
+    typing, pause, ensure_data_files, find_user,
+    user_exists, rand_password, register_student
+)
+from modules.mahasiswa import menu_mahasiswa
+from modules.dosen import menu_dosen
+from modules.admin import menu_admin
 
-def header():
-    print("=" * 60)
-    print("  🧩 SINTAK - Sistem Informasi Nilai, Tugas, dan Kehadiran (CLI)")
-    print("=" * 60)
+# try to use getpass for hidden password entry; fallback to input()
+try:
+    import getpass
+    def ask_password(prompt):
+        try:
+            return getpass.getpass(prompt)
+        except Exception:
+            return input(prompt)
+except Exception:
+    def ask_password(prompt):
+        return input(prompt)
 
-def login():
-    header()
-    print("[1] Login")
-    print("[2] Register (Mahasiswa)")
-    print("[3] Keluar")
-    pilih = input("Pilih: ").strip()
-    if pilih == '1':
-        username = input("Username: ").strip()
-        password = input("Password: ").strip()
-        user = utils.find_user(username, password)
-        if user:
-            print(f"\n✅ Login berhasil: {username} ({user['role']})\n")
-            if user['role'] == 'admin':
-                admin.menu_admin(user)
-            elif user['role'] == 'dosen':
-                dosen.menu_dosen(user)
-            elif user['role'] == 'mahasiswa':
-                mahasiswa.menu_mahasiswa(user)
-        else:
-            print("❌ Username/password salah.")
-    elif pilih == '2':
-        register_mahasiswa()
-    elif pilih == '3':
-        print("Keluar. Sampai jumpa.")
-        exit()
-    else:
-        print("Pilihan tidak valid.")
 
-def register_mahasiswa():
-    header()
-    print("REGISTRASI MAHASISWA BARU")
-    nim = input("Masukkan NIM (akan menjadi username): ").strip()
-    if utils.user_exists(nim):
-        print("❌ Username/NIM sudah terdaftar.")
-        return
-    pwd = input("Masukkan password: ").strip()
+def welcome_screen():
+    print("============================================================")
+    print("                🧠 SINTAK OS v3.2 SYSTEM                    ")
+    print("============================================================")
+    print("1. Login")
+    print("2. Register (buat akun mahasiswa baru)")
+    print("3. Keluar")
+    print("============================================================")
+    return input("Pilih menu: ").strip()
+
+
+def register_account():
+    typing("\n🔐 MEMBUAT AKUN MAHASISWA BARU...\n", 0.01)
+
+    # username = NIM (kita pakai NIM sebagai username)
+    while True:
+        nim = input("Masukkan NIM (akan menjadi username): ").strip()
+        if not nim:
+            typing("NIM tidak boleh kosong.", 0.01)
+            continue
+        if user_exists(nim):
+            typing("❌ Username/NIM sudah terpakai, silakan coba NIM lain.", 0.01)
+            continue
+        break
+
     nama = input("Nama lengkap: ").strip()
-    kelas = input("Kelas: ").strip()
-    jurusan = input("Jurusan: ").strip()
+    pwd = ask_password("Password (kosong = generate otomatis): ").strip()
+    if not pwd:
+        pwd = rand_password()
+        typing(f"🔑 Password otomatis: {pwd}", 0.01)
 
-    utils.append_user({'username': nim, 'password': pwd, 'role': 'mahasiswa', 'identitas': nim})
-    utils.append_txt_row('data/mahasiswa.txt', {'nim': nim, 'nama': nama, 'kelas': kelas, 'jurusan': jurusan})
-    print("✅ Registrasi berhasil. Silakan login menggunakan NIM dan password yang dibuat.")
+    # register_student akan menambahkan record mahasiswa & akun user (role = mahasiswa)
+    ok, msg = register_student(nim, nama, pwd)
+    if ok:
+        typing("✅ " + msg, 0.01)
+    else:
+        typing("❌ " + msg, 0.01)
+    pause()
+
+
+def login_panel():
+    print("============================================================")
+    print("          🔐 SINTAK OS LOGIN PANEL")
+    print("============================================================")
+    username = input("Username : ").strip()
+    password = ask_password("Password : ").strip()
+
+    user = find_user(username, password)
+    if not user:
+        typing("❌ Login gagal! Username atau password salah.", 0.01)
+        pause()
+        return None
+
+    typing(f"\n✅ Login berhasil. Selamat datang, {user.get('username')} ({user.get('role')})", 0.01)
+    return user
+
+
+def run_sintak():
+    ensure_data_files()
+
+    while True:
+        choice = welcome_screen()
+
+        if choice == '1':        # LOGIN
+            user = login_panel()
+            if user:
+                role = user.get("role","")
+                if role == "mahasiswa":
+                    menu_mahasiswa(user)
+                elif role == "dosen":
+                    menu_dosen(user)
+                elif role == "admin":
+                    menu_admin(user)
+                else:
+                    typing("❌ Role tidak dikenali.", 0.01)
+                    pause()
+
+        elif choice == '2':      # REGISTER MAHASISWA ONLY
+            register_account()
+
+        elif choice == '3':      # EXIT
+            typing("\n👋 Keluar dari sistem...", 0.01)
+            break
+
+        else:
+            typing("❌ Menu tidak valid!", 0.01)
+            pause()
+
 
 if __name__ == "__main__":
-    utils.ensure_data_files()
-    while True:
-        login()
-        input("\nTekan Enter untuk kembali ke menu utama...")
+    run_sintak()

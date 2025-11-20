@@ -1,4 +1,4 @@
-username|password|role|identitas
-789|sael|mahasiswa|789
-admin|admin123|admin|-J0403251001|akbar01|mahasiswa|J0403251001
-234|dosenIndoPR|dosen|234
+{"username": "admin123", "password": "admin123", "role": "admin", "identitas": "admin"}
+{"username": "234", "password": "dosenIndoPR", "role": "dosen", "identitas": "234"}
+{"username": "J040325115", "password": "1ac163f5", "role": "mahasiswa", "identitas": "J040325115"}
+
